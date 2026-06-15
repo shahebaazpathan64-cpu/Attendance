@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPortal - School Management</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #080c14;
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,102,241,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(6,182,212,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #0d1117; }
+::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 10px; }
+
+#login-box {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+  margin: 60px auto;
+  background: linear-gradient(135deg, rgba(19,27,46,0.97), rgba(26,37,64,0.97));
+  padding: 48px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 0 40px rgba(99,102,241,0.15), 0 24px 80px rgba(0,0,0,0.5);
+}
+
+.login-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+}
+
+#login-box h2 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+#login-box > p { color: #64748b; margin-bottom: 28px; font-size: 0.9rem; }
+
+.role-row { display: flex; gap: 10px; margin-bottom: 28px; }
+
+.rbtn {
+  flex: 1;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  cursor: pointer;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #64748b;
+  font-family: inherit;
+  transition: all 0.25s;
+}
+
+.rbtn:hover { border-color: #6366f1; color: #e2e8f0; }
+
+.rbtn.on {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+}
+
+.role-tag {
+  background: rgba(99,102,241,0.2);
+  color: #a5b4fc;
+  font-weight: 600;
+  padding: 2px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  border: 1px solid rgba(99,102,241,0.3);
+}
+
+.ibox { margin: 16px 0; }
+
+.ibox input {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  color: #ffffff;
+  transition: all 0.25s;
+  caret-color: #6366f1;
+}
+
+.ibox input::placeholder { color: #64748b; }
+.ibox input:focus {
+  border-color: #6366f1;
+  background: rgba(99,102,241,0.07);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.dash { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+.side {
+  width: 250px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(13,17,23,0.98), rgba(8,12,20,0.98));
+  border-right: 1px solid rgba(255,255,255,0.07);
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-logo { display: flex; align-items: center; gap: 12px; padding: 0 8px; margin-bottom: 32px; }
+
+.side-logo-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+  flex-shrink: 0;
+}
+
+.side-brand { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+.side-sub { font-size: 0.7rem; color: #64748b; margin-top: 2px; }
+.side-section {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #64748b;
+  padding: 0 12px;
+  margin: 20px 0 6px;
+}
+
+.side ul { list-style: none; flex: 1; }
+
+.side li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  cursor: pointer;
+  border-radius: 10px;
+  margin-bottom: 2px;
+  font-weight: 500;
+  font-size: 0.88rem;
+  color: #64748b;
+  transition: all 0.2s;
+}
+
+.side li:hover { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+
+.side li.on {
+  background: linear-gradient(90deg, rgba(99,102,241,0.2), rgba(99,102,241,0.05));
+  color: #a5b4fc;
+  border-left: 2px solid #6366f1;
+  padding-left: 10px;
+}
+
+.side .out { color: #f87171 !important; margin-top: auto; }
+.side-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 16px 0; }
+
+.content { flex: 1; padding: 32px; overflow-y: auto; }
+
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ph-left h2 { font-size: 1.5rem; font-weight: 700; color: #ffffff; letter-spacing: -0.3px; }
+.ph-left p { font-size: 0.82rem; color: #64748b; margin-top: 3px; }
+
+.badge {
+  background: rgba(99,102,241,0.15);
+  color: #a5b4fc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(99,102,241,0.3);
+}
+
+.badge.green { background: rgba(16,185,129,0.15); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+
+.card {
+  background: linear-gradient(135deg, #131b2e, #1a2540);
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.card h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.srow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+
+.sc {
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.07);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sc:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+
+.sc.g { background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(16,185,129,0.04)); border-color: rgba(16,185,129,0.2); }
+.sc.o { background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.04)); border-color: rgba(245,158,11,0.2); }
+.sc.r { background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.04)); border-color: rgba(239,68,68,0.2); }
+.sc.b { background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(99,102,241,0.04)); border-color: rgba(99,102,241,0.2); }
+
+.sv { font-size: 2.2rem; font-weight: 800; color: #ffffff; line-height: 1; }
+.sl { font-size: 0.75rem; color: #64748b; margin-top: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.crow { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+
+.sel {
+  flex: 1;
+  min-width: 140px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  outline: none;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.sel:focus { border-color: #6366f1; background: rgba(99,102,241,0.07); }
+.sel option { background: #1a2540; color: #e2e8f0; }
+
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); }
+
+table { width: 100%; border-collapse: collapse; min-width: 400px; }
+
+thead { background: rgba(255,255,255,0.03); }
+
+th {
+  text-align: left;
+  padding: 13px 16px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+td { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88rem; color: #e2e8f0; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+.btn {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  border: none;
+  padding: 13px 28px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: all 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+}
+
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(99,102,241,0.5); opacity: 0.95; }
+.btn:active { transform: translateY(0); }
+
+.gbtn {
+  background: rgba(255,255,255,0.06);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.gbtn:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.p-yes { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.p-no  { background: rgba(239,68,68,0.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+
+.pcard {
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: linear-gradient(135deg, #131b2e, #1a2540);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.pcard:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+.pcard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.pcard.good::before { background: linear-gradient(90deg, #10b981, #34d399); }
+.pcard.mid::before  { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.pcard.low::before  { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+.pcard h5 { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: #ffffff; }
+.pmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.pcount { font-size: 0.8rem; color: #64748b; }
+.ppct { font-size: 1rem; font-weight: 700; }
+.pbar { background: rgba(255,255,255,0.08); height: 6px; border-radius: 6px; overflow: hidden; }
+.pfill { height: 100%; border-radius: 6px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+
+.pbadge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+.ph-g { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+.ph-m { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+.ph-l { background: rgba(239,68,68,0.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+
+.empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: #64748b;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-icon { font-size: 2rem; opacity: 0.4; margin-bottom: 4px; }
+
+.toast {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  background: linear-gradient(135deg, rgba(19,27,46,0.98), rgba(26,37,64,0.98));
+  color: #ffffff;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  z-index: 9999;
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok  { border-left: 3px solid #10b981; }
+.toast.err { border-left: 3px solid #ef4444; }
+
+.mobile-nav {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8,12,20,0.97);
+  padding: 14px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.mobile-nav-title { font-size: 1rem; font-weight: 700; color: #ffffff; }
+.hamburger { display: none; background: none; border: none; cursor: pointer; padding: 8px; border-radius: 8px; flex-direction: column; }
+.hamburger span { display: block; width: 20px; height: 2px; background: #e2e8f0; margin: 4px 0; transition: 0.3s; border-radius: 2px; }
+.side-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 99; }
+.side-overlay.show { display: block; }
+
+input[type="checkbox"] { width: 17px; height: 17px; accent-color: #6366f1; cursor: pointer; }
+
+@media (max-width: 1024px) {
+  .side { width: 210px; }
+  .content { padding: 22px; }
+}
+
+@media (max-width: 768px) {
+  #login-box { margin: 20px 14px; padding: 28px 20px; }
+  #login-box h2 { font-size: 1.5rem; }
+  .dash { flex-direction: column; }
+  .side { position: fixed; top: 0; left: -270px; width: 270px; height: 100vh; z-index: 100; transition: left 0.3s ease; }
+  .side.open { left: 0; }
+  .mobile-nav { display: flex; }
+  .hamburger { display: flex; }
+  .content { padding: 16px; }
+  .ph { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 18px; }
+  .srow { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sv { font-size: 1.6rem; }
+  .sc { padding: 14px; }
+  .crow { flex-direction: column; }
+  .sel { width: 100%; }
+  .btn { width: 100%; justify-content: center; }
+  .pgrid { grid-template-columns: 1fr; }
+  .toast { bottom: 12px; right: 12px; left: 12px; }
+}
+
+@media (max-width: 400px) {
+  .srow { grid-template-columns: 1fr; }
+  .role-row { flex-direction: column; }
+  #login-box { margin: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div id="login-box">
+  <div class="login-icon">📚</div>
+  <h2>EduPortal</h2>
+  <p>Sign in to access your dashboard</p>
+  <div class="role-row">
+    <button class="rbtn on" onclick="setRole('Teacher')">🧑‍🏫 Teacher</button>
+    <button class="rbtn" onclick="setRole('Student')">🎓 Student</button>
+  </div>
+  <p style="font-size:0.82rem; color:#64748b; margin-bottom:4px;">
+    Signing in as <span class="role-tag" id="role-text">Teacher</span>
+  </p>
+  <div class="ibox">
+    <input id="uid" type="text" placeholder="Enter your ID (e.g. FY-A-01)"
+           autocomplete="off" onkeydown="if(event.key==='Enter') doLogin()">
+  </div>
+  <button class="btn" style="width:100%; justify-content:center; padding:15px; margin-top:10px;" onclick="doLogin()">
+    Continue to Dashboard →
+  </button>
+</div>
+
+<div id="t-dash" class="dash hidden">
+  <div class="mobile-nav">
+    <button class="hamburger" onclick="toggleSidebar('t-side','t-overlay')">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="mobile-nav-title">📚 EduPortal</span>
+    <span class="badge" id="rec-count-mob">0 records</span>
+  </div>
+  <div class="side-overlay" id="t-overlay" onclick="closeSidebar('t-side','t-overlay')"></div>
+  <aside class="side" id="t-side">
+    <div class="side-logo">
+      <div class="side-logo-icon">📚</div>
+      <div>
+        <div class="side-brand">EduPortal</div>
+        <div class="side-sub">Teacher Dashboard</div>
+      </div>
+    </div>
+    <div class="side-section">Navigation</div>
+    <ul>
+      <li class="on" onclick="tShow('att',this)">📋 Mark Attendance</li>
+      <li onclick="tShow('rep',this)">📊 Class Reports</li>
+      <li onclick="tShow('his',this)">🗂️ History</li>
+      <div class="side-divider"></div>
+      <li onclick="doLogout()" class="out">🚪 Logout</li>
+    </ul>
+  </aside>
+  <main class="content">
+    <div class="ph">
+      <div class="ph-left">
+        <h2 id="t-name">Welcome back</h2>
+        <p>Manage attendance and track class performance</p>
+      </div>
+      <span class="badge green" id="rec-count">● 0 records saved</span>
+    </div>
+
+    <div id="t-att" class="card">
+      <h4>📋 Mark Daily Attendance</h4>
+      <div class="crow">
+        <select id="ltype" class="sel">
+          <option>Regular</option><option>Extra</option><option>Proxy</option>
+        </select>
+        <select id="subj" class="sel">
+          <option>Mathematics</option><option>Physics</option><option>English</option>
+          <option>Computer Science</option><option>Chemistry</option><option>Biology</option>
+        </select>
+        <select id="cls" class="sel" onchange="loadStudents()">
+          <option value="FY">FY (First Year)</option>
+        </select>
+        <select id="div" class="sel" onchange="loadStudents()">
+          <option value="A">Division A</option>
+          <option value="B">Division B</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Student ID</th><th>Name</th><th>Present</th></tr></thead>
+          <tbody id="s-list"></tbody>
+        </table>
+      </div>
+      <button class="btn" style="margin-top:20px;" onclick="submitAtt()">Submit Attendance ✓</button>
+    </div>
+
+    <div id="t-rep" class="card hidden">
+      <h4>📊 Class Report — Student Attendance</h4>
+      <div class="crow">
+        <select id="rep-cls" class="sel" onchange="renderRep()">
+          <option value="">— Select Class —</option>
+          <option value="FY-A">FY-A</option>
+          <option value="FY-B">FY-B</option>
+        </select>
+        <select id="rep-subj" class="sel" onchange="renderRep()">
+          <option value="">— Select Subject —</option>
+          <option>Mathematics</option><option>Physics</option><option>English</option>
+          <option>Computer Science</option><option>Chemistry</option><option>Biology</option>
+        </select>
+      </div>
+      <div id="rep-summary" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Present</th>
+              <th>Absent</th>
+              <th>Total</th>
+              <th>Attendance %</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rep-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="t-his" class="card hidden">
+      <h4>🗂️ Attendance History</h4>
+      <div class="crow">
+        <select id="his-cls" class="sel" onchange="renderHis()">
+          <option>FY-A</option><option>FY-B</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Subject</th><th>Type</th><th>Class</th><th>Present</th><th>Absent</th></tr></thead>
+          <tbody id="his-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="s-dash" class="dash hidden">
+  <div class="mobile-nav">
+    <button class="hamburger" onclick="toggleSidebar('s-side','s-overlay')">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="mobile-nav-title">🎓 EduPortal</span>
+    <span class="badge" id="s-class-mob">—</span>
+  </div>
+  <div class="side-overlay" id="s-overlay" onclick="closeSidebar('s-side','s-overlay')"></div>
+  <aside class="side" id="s-side">
+    <div class="side-logo">
+      <div class="side-logo-icon">🎓</div>
+      <div>
+        <div class="side-brand">EduPortal</div>
+        <div class="side-sub">Student Dashboard</div>
+      </div>
+    </div>
+    <div class="side-section">Navigation</div>
+    <ul>
+      <li class="on" onclick="sShow('prog',this)">📈 My Progress</li>
+      <li onclick="sShow('subj',this)">📚 Subject-wise</li>
+      <div class="side-divider"></div>
+      <li onclick="doLogout()" class="out">🚪 Logout</li>
+    </ul>
+  </aside>
+  <main class="content">
+    <div class="ph">
+      <div class="ph-left">
+        <h2 id="s-name">Welcome</h2>
+        <p>Track your attendance and academic progress</p>
+      </div>
+      <span class="badge" id="s-class">—</span>
+    </div>
+
+    <div id="s-prog">
+      <div class="srow" id="s-stats"></div>
+      <div class="card">
+        <h4>📅 Recent Attendance Log</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Subject</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody id="s-log"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="s-subj" class="hidden">
+      <div class="card">
+        <h4>📚 Subject-wise Attendance</h4>
+        <div id="s-pgrid" class="pgrid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const attLog = [];
+
+const SD = {
+  "FY-A": [{id:"FY-A-01",name:"Shaz"},{id:"FY-A-02",name:"Vikas"},{id:"FY-A-03",name:"Soham"}],
+  "FY-B": [{id:"FY-B-01",name:"Shoaib"},{id:"FY-B-02",name:"Zeeya"}]
+};
+
+let role = "Teacher", uid = "";
+
+function setRole(r) {
+  role = r;
+  document.getElementById("role-text").innerText = r;
+  document.querySelectorAll(".rbtn").forEach(b => b.classList.toggle("on", b.textContent.includes(r)));
+}
+
+function toast(msg, type) {
+  type = type || "ok";
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast " + type + " show";
+  setTimeout(function(){ t.className = "toast"; }, 3500);
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
+}
+
+function today() { return fmtDate(new Date()); }
+
+function setActive(el, ul) {
+  ul.querySelectorAll("li").forEach(function(l){ l.classList.remove("on"); });
+  el.classList.add("on");
+}
+
+function doLogin() {
+  var v = document.getElementById("uid").value.trim();
+  if (!v) { toast("Please enter your ID!", "err"); return; }
+  uid = v;
+  document.getElementById("login-box").classList.add("hidden");
+  if (role === "Teacher") {
+    document.getElementById("t-dash").classList.remove("hidden");
+    document.getElementById("t-name").innerText = "Welcome back, " + uid;
+    updateRecCount();
+    loadStudents();
+  } else {
+    document.getElementById("s-dash").classList.remove("hidden");
+    document.getElementById("s-name").innerText = "Welcome, " + uid;
+    renderStudent(uid);
+  }
+}
+
+function doLogout() {
+  document.getElementById("t-dash").classList.add("hidden");
+  document.getElementById("s-dash").classList.add("hidden");
+  document.getElementById("login-box").classList.remove("hidden");
+  document.getElementById("uid").value = "";
+  uid = "";
+}
+
+function updateRecCount() {
+  var txt = attLog.length + " record" + (attLog.length !== 1 ? "s" : "") + " saved";
+  document.getElementById("rec-count").textContent = "● " + txt;
+  var m = document.getElementById("rec-count-mob");
+  if (m) m.textContent = txt;
+}
+
+function loadStudents() {
+  var key = document.getElementById("cls").value + "-" + document.getElementById("div").value;
+  var list = SD[key] || [];
+  document.getElementById("s-list").innerHTML = list.length
+    ? list.map(function(s, i) {
+        return "<tr>" +
+          "<td style='color:#64748b;font-size:0.8rem'>" + (i+1) + "</td>" +
+          "<td style='color:#a5b4fc;font-weight:600'>" + s.id + "</td>" +
+          "<td style='font-weight:500'>" + s.name + "</td>" +
+          "<td><input type='checkbox' id='c-" + s.id + "' checked></td>" +
+          "</tr>";
+      }).join("")
+    : "<tr><td colspan='4'><div class='empty'><div class='empty-icon'>👥</div>No students found</div></td></tr>";
+}
+
+function markAll(v) {
+  document.querySelectorAll("input[type='checkbox']").forEach(function(c){ c.checked = v; });
+}
+
+function submitAtt() {
+  var key = document.getElementById("cls").value + "-" + document.getElementById("div").value;
+  var subj = document.getElementById("subj").value;
+  var type = document.getElementById("ltype").value;
+  var list = SD[key] || [];
+  if (!list.length) { toast("No students in this class!", "err"); return; }
+  var recs = list.map(function(s) {
+    var chk = document.getElementById("c-" + s.id);
+    return { id: s.id, name: s.name, present: !!(chk && chk.checked) };
+  });
+  var present = recs.filter(function(r){ return r.present; }).length;
+  attLog.push({ date: today(), subject: subj, type: type, classKey: key, records: recs });
+  updateRecCount();
+  toast("Saved! " + present + "/" + list.length + " present — " + subj + " (" + key + ")", "ok");
+  loadStudents();
+}
+
+function renderRep() {
+  var cls  = document.getElementById("rep-cls").value;
+  var subj = document.getElementById("rep-subj").value;
+  var summary = document.getElementById("rep-summary");
+  var tbody   = document.getElementById("rep-body");
+
+  if (!cls || !subj) {
+    summary.innerHTML = "";
+    tbody.innerHTML = "<tr><td colspan='8'><div class='empty'><div class='empty-icon'>📊</div>Please select a class and subject above.</div></td></tr>";
+    return;
+  }
+
+  var filtered = attLog.filter(function(e) {
+    return e.classKey === cls && e.subject === subj;
+  });
+
+  if (!filtered.length) {
+    summary.innerHTML = "";
+    tbody.innerHTML = "<tr><td colspan='8'><div class='empty'><div class='empty-icon'>📊</div>No attendance records found for " + cls + " — " + subj + ".</div></td></tr>";
+    return;
+  }
+
+  var studentList = SD[cls] || [];
+  var studentStats = {};
+  studentList.forEach(function(s) {
+    studentStats[s.id] = { name: s.name, present: 0, absent: 0 };
+  });
+
+  filtered.forEach(function(entry) {
+    entry.records.forEach(function(r) {
+      if (studentStats[r.id]) {
+        if (r.present) studentStats[r.id].present++;
+        else studentStats[r.id].absent++;
+      }
+    });
+  });
+
+  var totalLectures = filtered.length;
+  var totalPresent  = 0;
+  var totalStudents = studentList.length;
+
+  var rows = studentList.map(function(s, i) {
+    var st  = studentStats[s.id];
+    var tot = st.present + st.absent;
+    var pct = tot > 0 ? Math.round(st.present / tot * 100) : 0;
+    totalPresent += st.present;
+    var bc  = pct >= 75 ? "ph-g" : pct >= 60 ? "ph-m" : "ph-l";
+    var bl  = pct >= 75 ? "Good" : pct >= 60 ? "Average" : "Low";
+    var col = pct >= 75 ? "#10b981" : pct >= 60 ? "#f59e0b" : "#ef4444";
+    return "<tr>" +
+      "<td style='color:#64748b;font-size:0.8rem'>" + (i+1) + "</td>" +
+      "<td style='color:#a5b4fc;font-weight:700'>" + s.id + "</td>" +
+      "<td style='font-weight:500'>" + s.name + "</td>" +
+      "<td><span class='pill p-yes'>" + st.present + "</span></td>" +
+      "<td><span class='pill p-no'>" + st.absent + "</span></td>" +
+      "<td style='color:#64748b'>" + tot + "</td>" +
+      "<td style='font-weight:700;color:" + col + "'>" + pct + "%</td>" +
+      "<td><span class='pbadge " + bc + "'>" + bl + "</span></td>" +
+      "</tr>";
+  });
+
+  var avgPct = totalStudents > 0 ? Math.round(totalPresent / (totalStudents * totalLectures) * 100) : 0;
+
+  summary.innerHTML =
+    "<div style='background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:10px;padding:12px 18px;'>" +
+      "<div style='font-size:0.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px'>Class</div>" +
+      "<div style='font-size:1.1rem;font-weight:700;color:#a5b4fc'>" + cls + "</div>" +
+    "</div>" +
+    "<div style='background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:12px 18px;'>" +
+      "<div style='font-size:0.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px'>Subject</div>" +
+      "<div style='font-size:1.1rem;font-weight:700;color:#6ee7b7'>" + subj + "</div>" +
+    "</div>" +
+    "<div style='background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:12px 18px;'>" +
+      "<div style='font-size:0.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px'>Total Lectures</div>" +
+      "<div style='font-size:1.1rem;font-weight:700;color:#fcd34d'>" + totalLectures + "</div>" +
+    "</div>" +
+    "<div style='background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:10px;padding:12px 18px;'>" +
+      "<div style='font-size:0.72rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px'>Class Avg</div>" +
+      "<div style='font-size:1.1rem;font-weight:700;color:#a5b4fc'>" + avgPct + "%</div>" +
+    "</div>";
+
+  tbody.innerHTML = rows.join("");
+}
+
+function renderHis() {
+  var key = document.getElementById("his-cls").value;
+  var filtered = attLog.filter(function(r){ return r.classKey === key; });
+  document.getElementById("his-body").innerHTML = filtered.length
+    ? filtered.slice().reverse().map(function(r) {
+        var p = r.records.filter(function(x){ return x.present; }).length;
+        var a = r.records.length - p;
+        return "<tr>" +
+          "<td style='color:#64748b;font-size:0.82rem'>" + r.date + "</td>" +
+          "<td>" + r.subject + "</td>" +
+          "<td><span class='pbadge ph-m' style='font-size:0.7rem'>" + r.type + "</span></td>" +
+          "<td style='color:#a5b4fc;font-weight:700'>" + r.classKey + "</td>" +
+          "<td><span class='pill p-yes'>" + p + " Present</span></td>" +
+          "<td><span class='pill p-no'>" + a + " Absent</span></td>" +
+          "</tr>";
+      }).join("")
+    : "<tr><td colspan='6'><div class='empty'><div class='empty-icon'>🗂️</div>" + key + " has no records yet.</div></td></tr>";
+}
+
+function tShow(sec, el) {
+  ["att","rep","his"].forEach(function(s){
+    document.getElementById("t-" + s).classList.add("hidden");
+  });
+  document.getElementById("t-" + sec).classList.remove("hidden");
+  setActive(el, document.querySelector("#t-dash .side ul"));
+  if (sec === "rep") renderRep();
+  if (sec === "his") renderHis();
+}
+
+function renderStudent(sid) {
+  var sClass = null;
+  var keys = Object.keys(SD);
+  for (var i = 0; i < keys.length; i++) {
+    var cls = keys[i];
+    for (var j = 0; j < SD[cls].length; j++) {
+      if (SD[cls][j].id === sid) { sClass = cls; break; }
+    }
+    if (sClass) break;
+  }
+
+  var badge = sClass ? "🏫 " + sClass : "⚠️ ID not found";
+  document.getElementById("s-class").textContent = badge;
+  var sm = document.getElementById("s-class-mob");
+  if (sm) sm.textContent = badge;
+
+  var mine = attLog.filter(function(r) {
+    return r.records.some(function(x){ return x.id === sid; });
+  });
+
+  var total = mine.length;
+  var present = mine.filter(function(r) {
+    return r.records.some(function(x){ return x.id === sid && x.present; });
+  }).length;
+  var absent = total - present;
+  var pct = total > 0 ? Math.round(present / total * 100) : 0;
+
+  document.getElementById("s-stats").innerHTML =
+    "<div class='sc g'><div class='sv'>" + pct + "%</div><div class='sl'>Attendance Rate</div></div>" +
+    "<div class='sc b'><div class='sv'>" + total + "</div><div class='sl'>Total Lectures</div></div>" +
+    "<div class='sc " + (pct < 75 ? "r" : "o") + "'><div class='sv'>" + absent + "</div><div class='sl'>Lectures Absent</div></div>";
+
+  document.getElementById("s-log").innerHTML = mine.length
+    ? mine.slice().reverse().slice(0, 15).map(function(r) {
+        var ok = r.records.some(function(x){ return x.id === sid && x.present; });
+        return "<tr>" +
+          "<td style='color:#64748b;font-size:0.82rem'>" + r.date + "</td>" +
+          "<td style='font-weight:500'>" + r.subject + "</td>" +
+          "<td><span class='pbadge ph-m' style='font-size:0.7rem'>" + r.type + "</span></td>" +
+          "<td><span class='pill " + (ok ? "p-yes" : "p-no") + "'>" + (ok ? "✓ Present" : "✗ Absent") + "</span></td>" +
+          "</tr>";
+      }).join("")
+    : "<tr><td colspan='4'><div class='empty'><div class='empty-icon'>📋</div>No records found. Ask your teacher to mark attendance.</div></td></tr>";
+
+  var subs = {};
+  mine.forEach(function(r) {
+    if (!subs[r.subject]) subs[r.subject] = { t: 0, p: 0 };
+    subs[r.subject].t++;
+    if (r.records.some(function(x){ return x.id === sid && x.present; })) subs[r.subject].p++;
+  });
+
+  document.getElementById("s-pgrid").innerHTML = Object.keys(subs).length
+    ? Object.keys(subs).map(function(sub) {
+        var d = subs[sub];
+        var p = Math.round(d.p / d.t * 100);
+        var tier = p >= 75 ? "good" : p >= 60 ? "mid" : "low";
+        var col = p >= 75 ? "#10b981" : p >= 60 ? "#f59e0b" : "#ef4444";
+        var grad = p >= 75
+          ? "linear-gradient(90deg,#10b981,#34d399)"
+          : p >= 60
+          ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
+          : "linear-gradient(90deg,#ef4444,#f87171)";
+        return "<div class='pcard " + tier + "'>" +
+          "<h5>" + sub + "</h5>" +
+          "<div class='pmeta'>" +
+            "<span class='pcount'>" + d.p + " / " + d.t + " lectures attended</span>" +
+            "<span class='ppct' style='color:" + col + "'>" + p + "%</span>" +
+          "</div>" +
+          "<div class='pbar'><div class='pfill' style='width:" + p + "%;background:" + grad + "'></div></div>" +
+          "<small style='color:" + col + ";font-weight:600;margin-top:8px;display:block;font-size:0.75rem'>" +
+            (p < 75 ? "⚠️ Below 75% threshold" : "✅ Good standing") +
+          "</small></div>";
+      }).join("")
+    : "<div class='empty' style='grid-column:1/-1'><div class='empty-icon'>📚</div>No subject data available yet.</div>";
+}
+
+function sShow(sec, el) {
+  ["prog","subj"].forEach(function(s){
+    document.getElementById("s-" + s).classList.add("hidden");
+  });
+  document.getElementById("s-" + sec).classList.remove("hidden");
+  setActive(el, document.querySelector("#s-dash .side ul"));
+  if (sec === "subj") renderStudent(uid);
+}
+
+function toggleSidebar(sideId, overlayId) {
+  document.getElementById(sideId).classList.toggle("open");
+  document.getElementById(overlayId).classList.toggle("show");
+  document.body.style.overflow = document.getElementById(sideId).classList.contains("open") ? "hidden" : "";
+}
+
+function closeSidebar(sideId, overlayId) {
+  document.getElementById(sideId).classList.remove("open");
+  document.getElementById(overlayId).classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("click", function(e) {
+  if (e.target.closest && e.target.closest(".side li") && window.innerWidth <= 768) {
+    closeSidebar("t-side", "t-overlay");
+    closeSidebar("s-side", "s-overlay");
+  }
+});
+
+loadStudents();
+</script>
+</body>
+</html>
